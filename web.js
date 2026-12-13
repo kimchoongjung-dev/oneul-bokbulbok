@@ -7,7 +7,7 @@
   if (!isWeb) return;            /* 미니앱: 외부 스크립트 로드 없음 */
 
   /* --- GA4 : 측정 ID를 넣으면 바로 집계 시작 --- */
-  var GA_ID = '';                 /* 예: 'G-XXXXXXXXXX' */
+  var GA_ID = 'G-GHH2JBQN6Z';      /* GA4 측정 ID (속성: 오늘 밤 복불복) */
   if (GA_ID) {
     var s = document.createElement('script');
     s.async = true;

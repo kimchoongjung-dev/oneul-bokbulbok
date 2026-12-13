@@ -362,39 +362,42 @@
 
   /* ============================= tabs ============================= */
   var GAME_LIST = [
-    { id: 'words', cat: 'quiz', icon: '⚡', label: '3초컷' },
-    { id: 'cap', cat: 'quiz', icon: '🌍', label: '수도' },
-    { id: 'hero', cat: 'quiz', icon: '🏛️', label: '위인' },
-    { id: 'cho', cat: 'quiz', icon: '🔤', label: '초성' },
-    { id: 'lyr', cat: 'quiz', icon: '🎵', label: '노래' },
-    { id: 'ban', cat: 'psych', icon: '🚫', label: '입조심' },
-    { id: 'joker', cat: 'psych', icon: '🃏', label: '조커' },
-    { id: 'king', cat: 'psych', icon: '👑', label: '왕게임' },
-    { id: 'rule', cat: 'psych', icon: '🤐', label: '영어원샷' },
-    { id: 'frog', cat: 'battle', icon: '🐸', label: '청개구리' },
-    { id: 'bomb', cat: 'battle', icon: '💣', label: '폭탄' },
-    { id: 'race', cat: 'battle', icon: '🏇', label: '경마' },
-    { id: 'jenga', cat: 'battle', icon: '🧱', label: '젠가' }
+    { id: 'words', cat: 'quiz', icon: '⚡', label: '3초컷', desc: '두 글자로 네 글자' },
+    { id: 'cap', cat: 'quiz', icon: '🌍', label: '수도', desc: '국기 보고 수도' },
+    { id: 'hero', cat: 'quiz', icon: '🏛️', label: '위인', desc: '설명 듣고 위인' },
+    { id: 'cho', cat: 'quiz', icon: '🔤', label: '초성', desc: '초성 보고 단어' },
+    { id: 'lyr', cat: 'quiz', icon: '🎵', label: '노래', desc: '가사 보고 노래' },
+    { id: 'ban', cat: 'psych', icon: '🚫', label: '입조심', desc: '금지어 빼고 말하기' },
+    { id: 'joker', cat: 'psych', icon: '🃏', label: '조커', desc: '조커를 뽑은 사람' },
+    { id: 'king', cat: 'psych', icon: '👑', label: '왕게임', desc: '왕의 명령 따르기' },
+    { id: 'rule', cat: 'psych', icon: '🤐', label: '영어원샷', desc: '영어로만 말하기' },
+    { id: 'frog', cat: 'battle', icon: '🐸', label: '청개구리', desc: '반대로 말하기' },
+    { id: 'bomb', cat: 'battle', icon: '💣', label: '폭탄', desc: '폭탄 돌리기' },
+    { id: 'race', cat: 'battle', icon: '🏇', label: '경마', desc: '말 달리기 대결' },
+    { id: 'jenga', cat: 'battle', icon: '🧱', label: '젠가', desc: '미션 젠가' }
   ];
   var activeGame = 'words';
+  var catView = 'all';   /* 'all' = 전체 보기 */
   var shown = {};
 
   function renderTabs(cat) {
+    if (cat) catView = cat;
     var nav = $('#tabs');
     nav.innerHTML = '';
-    GAME_LIST.filter(function (g) { return g.cat === cat; }).forEach(function (g) {
+    var list = catView === 'all' ? GAME_LIST : GAME_LIST.filter(function (g) { return g.cat === catView; });
+    list.forEach(function (g) {
       var b = document.createElement('button');
       b.className = 'tab' + (g.id === activeGame ? ' on' : '');
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('data-game', g.id);
       b.setAttribute('aria-selected', g.id === activeGame ? 'true' : 'false');
-      b.innerHTML = '<b>' + g.icon + '</b><span>' + g.label + '</span>';
+      b.innerHTML = '<b>' + g.icon + '</b><span>' + g.label + '</span>' + (g.desc ? '<em>' + g.desc + '</em>' : '');
       b.addEventListener('click', function () { showGame(g.id); });
       nav.appendChild(b);
     });
     $$('#catTabs .cat3').forEach(function (c) {
-      c.classList.toggle('on', c.getAttribute('data-cat') === cat);
+      c.classList.toggle('on', c.getAttribute('data-cat') === catView);
     });
   }
   function catOf(id) {
@@ -405,7 +408,7 @@
   function showGame(id) {
     if (!id) return;
     activeGame = id;
-    renderTabs(catOf(id));
+    renderTabs(catView);
     $$('.panel').forEach(function (p) { p.hidden = p.id !== 'p-' + id; });
     stopLive();
     track('game_play', { game_id: id, game_name: GAME_TITLES[id] || id });
@@ -1594,7 +1597,7 @@
   }
 
   /* ============================= 별점 · 후기 ============================= */
-  var FORM_URL = ''; /* 구글 폼이 생기면 여기에 주소를 넣으면 버튼이 나타난다 */
+  var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe92RZYUwNkQKtR25dh3NlZhuLqhcN7mDllv82dKnJD_lHKhg/viewform'; /* 별점·후기 구글 폼 */
   var RATE = { v: Number(read(K.rating, 0)) || 0 };
   var THANKS = ['', '😅 아쉬웠다면 알려주세요', '🙂 다음 판은 더 재밌게!', '👌 꽤 즐거웠죠?', '😄 최고였어요!', '🤩 오늘 밤 최고의 한 판!'];
 
@@ -1903,14 +1906,15 @@
     $$('#catTabs .cat3').forEach(function (c) {
       c.addEventListener('click', function () {
         var cat = c.getAttribute('data-cat');
-        var first = GAME_LIST.filter(function (g) { return g.cat === cat; })[0];
+        var pool = cat === 'all' ? GAME_LIST : GAME_LIST.filter(function (g) { return g.cat === cat; });
+        var first = pool[0];
         activeGame = first.id;
         renderTabs(cat);
         showGame(first.id);
         sfx('click');
       });
     });
-    renderTabs(catOf(activeGame));
+    renderTabs('all');
 
     // header
     $('#openBoard').addEventListener('click', openBoard);

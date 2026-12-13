@@ -66,13 +66,15 @@ b{font-weight:400;color:var(--yellow)}
 /* 탭 */
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:none;min-width:0;scroll-behavior:smooth}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:60px;padding:6px 9px 5px;
-  border-radius:13px;border:1px solid transparent;background:rgba(255,255,255,.045);color:var(--dim);
-  font-family:inherit;font-size:11px;line-height:1.1;cursor:pointer;transition:.18s}
-.tab b{font-size:17px;line-height:1;filter:grayscale(.25)}
-.tab.on{color:#fff;border-color:rgba(255,62,165,.65);background:linear-gradient(180deg,rgba(255,62,165,.28),rgba(255,62,165,.08));
-  box-shadow:0 0 18px rgba(255,62,165,.28) inset,0 0 12px rgba(255,62,165,.2)}
+.tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:106px;padding:11px 13px 10px;
+  border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.07);color:#ded4f4;
+  font-family:inherit;font-size:14.5px;line-height:1.15;cursor:pointer;transition:.18s}
+.tab b{font-size:30px;line-height:1;filter:grayscale(.12)}
+.tab em{font-style:normal;font-size:11px;line-height:1.2;color:#ada1c9;white-space:nowrap}
+.tab.on{color:#fff;border-color:rgba(255,62,165,.8);background:linear-gradient(180deg,rgba(255,62,165,.34),rgba(255,62,165,.10));
+  box-shadow:0 0 22px rgba(255,62,165,.32) inset,0 0 16px rgba(255,62,165,.26)}
 .tab.on b{filter:none}
+.tab.on em{color:#ffd9ef}
 .tab:active{transform:scale(.96)}
 
 /* 참가자 스트립 */
@@ -499,14 +501,21 @@ main{padding:4px 12px 0}
 #p-race .card.map-neon{background:linear-gradient(180deg,rgba(255,62,165,.13),rgba(155,107,255,.07)),rgba(255,255,255,.03);
   border-color:rgba(255,62,165,.35)}
 
-/* 카테고리 탭 */
-.cats3{display:flex;gap:5px;padding:2px 12px 4px;overflow-x:auto;scrollbar-width:none}
-.cats3::-webkit-scrollbar{display:none}
-.cat3{flex:0 0 auto;min-height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
-  background:rgba(255,255,255,.04);color:var(--dim);font-family:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}
-.cat3.on{background:linear-gradient(180deg,rgba(255,62,165,.28),rgba(255,62,165,.10));color:#fff;
-  border-color:rgba(255,62,165,.6);box-shadow:0 0 12px rgba(255,62,165,.25)}
-.tabs .tab{min-width:66px}
+/* 카테고리 탭 — 네 칸이 한 화면에 다 보이도록 */
+.cats3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:2px 12px 6px}
+.cat3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;min-width:0;padding:9px 4px;
+  border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);
+  color:#e8deff;font-family:inherit;font-size:13px;line-height:1.18;cursor:pointer;white-space:normal;word-break:keep-all;transition:.18s}
+.cat3 .ci{font-size:21px;line-height:1;filter:grayscale(.1)}
+.cat3.on{background:linear-gradient(180deg,rgba(255,62,165,.44),rgba(255,62,165,.14));color:#fff;
+  border-color:rgba(255,62,165,.85);box-shadow:0 0 18px rgba(255,62,165,.35)}
+.cat3.on .ci{filter:none}
+.cat3:active{transform:scale(.97)}
+@media (min-width:560px){
+  .cat3{flex-direction:row;gap:7px;min-height:54px;font-size:15px}
+  .cat3 .ci{font-size:22px}
+}
+.tabs .tab{min-width:106px}
 .tabs .tab.on{transform:translateY(-1px)}
 
 /* 왕게임 */
@@ -548,7 +557,7 @@ main{padding:4px 12px 0}
 .kg-dchip{font-size:11px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06);
   border:1px solid var(--line);color:var(--dim)}
 .kg-dchip.king{border-color:rgba(255,216,61,.6);color:#fff3c9;background:rgba(255,216,61,.12)}
-.tabs .tab, .cat3, .mapchip{scroll-margin-top:170px}
+.tabs .tab, .cat3, .mapchip{scroll-margin-top:300px}
 
 /* 왕게임 카드 셔플 */
 .kgcards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 0 6px}

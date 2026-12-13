@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0713">
+<meta name="description" content="오늘 밤 복불복 — 나영석 PD 3대 예능 게임을 술자리에서 폰 하나로. 3초 컷, 입 조심, 청개구리, 나라·수도, 위인, 초성, 폭탄·까나리, 영어 원샷, 경마, 미션 젠가, 조커.">
+<title>오늘 밤 복불복</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="복불복">
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="scan"></div>
+
+<div class="topbar">
+  <div class="inner">
+    <header class="top">
+      <div class="brand">
+        <span class="logo">🍻</span>
+        <div class="bt">
+          <h1>오늘 밤 복불복</h1>
+          <p>나PD 술자리 오락실 · 1박 2일 · 신서유기 · 지구오락실</p>
+        </div>
+      </div>
+      <div class="topbtns">
+        <button class="iconbtn" id="muteBtn" aria-label="소리 켜기/끄기" title="소리">🔊</button>
+        <button class="cupbtn" id="openBoard" aria-label="참가자와 벌주판 열기">
+          <span class="tot" id="totCups">0</span><span class="cup">🍺</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="cats3" id="catTabs" aria-label="게임 분류">
+      <button class="cat3 on" type="button" data-cat="quiz">🧠 3초 퀴즈류</button>
+      <button class="cat3" type="button" data-cat="psych">😈 눈치·심리전</button>
+      <button class="cat3" type="button" data-cat="battle">🏆 대결·복불복</button>
+    </nav>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="게임 선택"></nav>
+
+    <div class="strip" id="strip" aria-label="참가자와 차례"></div>
+  </div>
+</div>
+
+<main class="inner" id="main">
+
+  <!-- 1. 3초 컷 -->
+  <section class="panel" id="p-words" role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">⚡</span>3초 컷! 두 글자 살리기</h2>
+        <p class="sub">앞 <b>두 글자</b>로 시작하는 <b>네 글자</b>를 3초 안에</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>차례인 사람이 <b>시작</b>을 누르면 3초가 줄어들어요.</li>
+          <li>앞 두 글자로 시작하는 <b>네 글자</b>를 3초 안에 말하면 성공!</li>
+          <li>못 하면 <b>실패</b> → 🍺 +1, 맞히면 <b>성공·다음</b>.</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div class="stage stage-word">
+        <div class="bigword"><span id="wHint">···</span><span class="blanks">□□</span></div>
+        <div class="ring" id="wRing" style="--p:1"><span class="rn" id="wNum">3</span></div>
+      </div>
+      <div class="ansbox" id="wAns" hidden></div>
+      <div class="btnrow">
+        <button class="btn primary" id="wStart">시작</button>
+        <button class="btn ghost" id="wReveal">정답 보기</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn fail" id="wFail">😵 실패 · 🍺 +1</button>
+        <button class="btn ok" id="wPass">✓ 성공 · 다음</button>
+      </div>
+      <div class="statline"><span>성공 <b id="wGood">0</b></span><span>벌주 <b id="wBad">0</b></span><span class="dim">남은 문제 <b id="wTotal">0</b></span></div>
+    </div>
+  </section>
+
+  <!-- 2. 입 조심 -->
+  <section class="panel" id="p-ban" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🚫</span>입 조심! 이건 빼고 말해</h2>
+        <p class="sub">주제어를 돌아가며 하나씩 — 금지어는 절대 금지</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>주제어에 맞는 말을 차례대로 <b>하나씩</b> 외쳐요.</li>
+          <li>금지어를 말하거나 5초를 넘기면 <b>실패</b> → 🍺 +1.</li>
+          <li>성공하면 <b>말했어요</b> — 다음 사람에게 5초가 새로 주어져요.</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div class="stage stage-ban">
+        <div class="topic"><span class="tlabel">주제</span><span id="bTopic">···</span></div>
+        <div class="banrow" id="bBans"></div>
+        <div class="ring" id="bRing" style="--p:1"><span class="rn" id="bNum">5</span></div>
+      </div>
+      <button class="btn primary wide" id="bStart">시작</button>
+      <div class="btnrow">
+        <button class="btn ok" id="bHit">✓ 말했어요</button>
+        <button class="btn fail" id="bFail">😵 실패 · 🍺 +1</button>
+      </div>
+      <button class="btn plain wide" id="bNext">다른 주제로</button>
+      <div class="statline"><span>말한 개수 <b id="bHitN">0</b></span><span>벌주 <b id="bBad">0</b></span><span class="dim">남은 주제 <b id="bTotal">0</b></span></div>
+    </div>
+  </section>
+
+  <!-- 3. 청개구리 -->
+  <section class="panel" id="p-frog" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🐸</span>청개구리 반대로 짠!</h2>
+        <p class="sub">손과 조건을 보고 <b>2초 안에</b> 내세요</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>화면에 나온 <b>손</b>과 <b>조건</b>을 동시에 확인해요.</li>
+          <li>2초 안에 조건에 맞는 손을 내면 성공, 틀리면 <b>실패</b> → 🍺 +1.</li>
+          <li>🐸 청개구리 모드에서는 조건의 <b>반대로</b> 내야 해요.</li>
+        </ol>
+      </details>
+      <div class="seg" id="frogMode">
+        <button class="on" data-m="normal">일반</button>
+        <button data-m="frog">🐸 청개구리</button>
+      </div>
+      <p class="turnpill" data-turn></p>
+      <div class="stage stage-frog">
+        <div class="hand" id="fHand">✌️</div>
+        <div class="cond" id="fCond">새 문제를 눌러 주세요</div>
+        <div class="ring" id="fRing" style="--p:1"><span class="rn" id="fNum">2</span></div>
+      </div>
+      <div class="ansbox" id="fAns" hidden></div>
+      <div class="btnrow">
+        <button class="btn primary" id="fStart">새 문제</button>
+        <button class="btn ghost" id="fReveal">정답 보기</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn fail" id="fFail">😵 실패 · 🍺 +1</button>
+        <button class="btn ok" id="fPass">✓ 성공 · 다음</button>
+      </div>
+      <div class="statline"><span>성공 <b id="fGood">0</b></span><span>벌주 <b id="fBad">0</b></span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-cap" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🌍</span>3초 나라·수도 퀴즈</h2>
+        <p class="sub">국기를 보고 <b>3초</b> 안에 수도 외치기</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>차례인 사람이 <b>문제 내기</b>를 누르면 3초가 줄어들어요.</li>
+          <li>3초 안에 정답을 외치면 성공 — <b>정답 보기</b>로 확인해요.</li>
+          <li>못 맞히면 <b>실패</b> → 🍺 +1, 맞히면 <b>다음 문제</b>.</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div class="stage stage-quiz">
+        <p class="qtext" id="cQ">문제 내기를 눌러요 — 국기 보고 수도 맞히기</p>
+        <div class="ring" id="cRing" style="--p:1"><span class="rn" id="cNum">3</span></div>
+      </div>
+      <div class="ansbox" id="cAns" hidden></div>
+      <div class="btnrow">
+        <button class="btn primary" id="cStart">문제 내기</button>
+        <button class="btn ghost" id="cReveal">정답 보기</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn fail" id="cFail">😵 실패 · 🍺 +1</button>
+        <button class="btn ok" id="cPass">다음 문제 →</button>
+      </div>
+      <div class="statline"><span>성공 <b id="cGood">0</b></span><span>벌주 <b id="cBad">0</b></span><span class="dim">남은 문제 <b id="cTotal">0</b></span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-hero" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🏛️</span>3초 위인 인물 퀴즈</h2>
+        <p class="sub">힌트와 상징만 보고 <b>3초</b> 안에 이름 외치기</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>차례인 사람이 <b>문제 내기</b>를 누르면 3초가 줄어들어요.</li>
+          <li>3초 안에 정답을 외치면 성공 — <b>정답 보기</b>로 확인해요.</li>
+          <li>못 맞히면 <b>실패</b> → 🍺 +1, 맞히면 <b>다음 문제</b>.</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div class="stage stage-quiz">
+        <p class="qtext" id="hQ">문제 내기를 눌러요 — 위인 맞히기</p>
+        <div class="ring" id="hRing" style="--p:1"><span class="rn" id="hNum">3</span></div>
+      </div>
+      <div class="ansbox" id="hAns" hidden></div>
+      <div class="btnrow">
+        <button class="btn primary" id="hStart">문제 내기</button>
+        <button class="btn ghost" id="hReveal">정답 보기</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn fail" id="hFail">😵 실패 · 🍺 +1</button>
+        <button class="btn ok" id="hPass">다음 문제 →</button>
+      </div>
+      <div class="statline"><span>성공 <b id="hGood">0</b></span><span>벌주 <b id="hBad">0</b></span><span class="dim">남은 문제 <b id="hTotal">0</b></span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-cho" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🔤</span>3초 초성 퀴즈</h2>
+        <p class="sub">카테고리와 <b>초성</b>만 보고 3초 안에 단어 외치기</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>차례인 사람이 <b>문제 내기</b>를 누르면 3초가 줄어들어요.</li>
+          <li>3초 안에 정답을 외치면 성공 — <b>정답 보기</b>로 확인해요.</li>
+          <li>못 맞히면 <b>실패</b> → 🍺 +1, 맞히면 <b>다음 문제</b>.</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div class="stage stage-quiz">
+        <p class="qtext" id="oQ">문제 내기를 눌러요 — 초성 맞히기</p>
+        <div class="ring" id="oRing" style="--p:1"><span class="rn" id="oNum">3</span></div>
+      </div>
+      <div class="ansbox" id="oAns" hidden></div>
+      <div class="btnrow">
+        <button class="btn primary" id="oStart">문제 내기</button>
+        <button class="btn ghost" id="oReveal">정답 보기</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn fail" id="oFail">😵 실패 · 🍺 +1</button>
+        <button class="btn ok" id="oPass">다음 문제 →</button>
+      </div>
+      <div class="statline"><span>성공 <b id="oGood">0</b></span><span>벌주 <b id="oBad">0</b></span><span class="dim">남은 문제 <b id="oTotal">0</b></span></div>
+    </div>
+  </section>
+
+  <!-- 5-B. 가사 1초 노래 맞히기 -->
+  <section class="panel" id="p-lyr" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🎵</span>가사 1초 보고 노래 맞히기</h2>
+        <p class="sub">가사 한 소절만 보고 <b>3초</b> 안에 곡 제목 외치기</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>차례인 사람이 <b>문제 내기</b>를 누르면 가사 한 줄이 나와요.</li>
+          <li>3초 안에 <b>곡 제목</b>을 외치면 ⭕ 정답, 못 하면 ❌ 땡 → 🍺 +1.</li>
+          <li>아티스트 힌트는 옆에 작게 — 90년대부터 최신 히트곡까지 섞여 있어요.</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div class="stage stage-quiz">
+        <p class="qtext" id="lQ">문제 내기를 눌러요 — 가사 보고 노래 맞히기</p>
+        <div class="ring" id="lRing" style="--p:1"><span class="rn" id="lNum">3</span></div>
+      </div>
+      <div class="ansbox" id="lAns" hidden></div>
+      <div class="btnrow">
+        <button class="btn primary" id="lStart">문제 내기</button>
+        <button class="btn ghost" id="lReveal">정답 보기</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn fail" id="lFail">❌ 땡 · 🍺 +1</button>
+        <button class="btn ok" id="lPass">⭕ 정답!</button>
+      </div>
+      <div class="statline"><span>정답 <b id="lGood">0</b></span><span>벌주 <b id="lBad">0</b></span><span class="dim">남은 곡 <b id="lTotal">0</b></span></div>
+    </div>
+  </section>
+
+  <!-- 7. 폭탄 & 까나리 -->
+  <section class="panel" id="p-bomb" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">💣</span>눈치껏 넘겨! 폭탄 &amp; 까나리</h2>
+        <p class="sub">폭탄 돌리기 · 까나리카노 룰렛</p>
+      </div>
+      <div class="seg" id="bombSeg">
+        <button class="on" data-t="bomb">💣 폭탄 돌리기</button>
+        <button data-t="rou">🐟 까나리카노</button>
+      </div>
+
+      <div id="bombPane">
+        <details class="howto">
+          <summary>📖 게임 방법</summary>
+          <ol>
+            <li><b>폭탄 받기</b>를 누르면 숨은 <b>10~35초</b> 타이머가 켜져요.</li>
+            <li>주제어를 외치며 폰을 옆 사람에게 넘겨요 (차례가 바뀜).</li>
+            <li>터지는 순간 폰을 든 사람이 🍺 +1잔!</li>
+          </ol>
+        </details>
+        <div class="bombstage">
+          <div class="bomb" id="bombIco">💣</div>
+          <p class="bmsg" id="bombMsg">폰을 돌아가며 들고, 주제어를 외치세요!</p>
+          <p class="btheme" id="bTheme"></p>
+        </div>
+        <button class="btn primary wide" id="bombStart">폭탄 받기</button>
+        <button class="btn ghost wide" id="bombPass" hidden>다음 사람에게 넘기기</button>
+      </div>
+
+      <div id="rouPane" hidden>
+        <details class="howto">
+          <summary>📖 게임 방법</summary>
+          <ol>
+            <li>잔 수(4~8)와 까나리 수(1~2)를 정하고 <b>섞고 시작</b>.</li>
+            <li>차례대로 잔 하나씩 골라 터치해요.</li>
+            <li>까나리(소금물)가 나온 사람이 🍺 +1잔!</li>
+          </ol>
+        </details>
+        <div class="rouctrl">
+          <div class="ctlrow"><span class="lbl">잔 수</span><div class="seg mini" id="rouN"><button data-n="4">4</button><button data-n="5">5</button><button class="on" data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button></div></div>
+          <div class="ctlrow"><span class="lbl">까나리</span><div class="seg mini" id="rouK"><button class="on" data-k="1">1잔</button><button data-k="2">2잔</button></div></div>
+        </div>
+        <p class="tiny" id="rouTurn">섞으면 차례대로 한 잔씩 골라요</p>
+        <div class="cups" id="rouGrid"></div>
+        <button class="btn wide" id="rouNew">섞고 시작</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 영어 원샷 -->
+  <section class="panel" id="p-rule" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🤐</span>영어 쓰면 원샷! 마우스 디톡스</h2>
+        <p class="sub">훈민정음 · 침묵 벌칙 모드</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>모드와 시간을 고르고 <b>시작</b> — 술자리 내내 유지해요.</li>
+          <li>규칙을 어긴 사람을 누르면 바로 🍺 +1잔이 쌓여요.</li>
+          <li>훈민정음은 <b>영어 금지</b>, 마우스 디톡스는 <b>침묵</b>!</li>
+        </ol>
+      </details>
+      <div class="seg" id="ruleSeg">
+        <button class="on" data-m="hmm">🤐 훈민정음</button>
+        <button data-m="mouse">🖱️ 마우스 디톡스</button>
+      </div>
+      <div class="seg mini" id="ruleDur">
+        <button data-d="60">1분</button>
+        <button class="on" data-d="180">3분</button>
+        <button data-d="300">5분</button>
+      </div>
+      <p class="ruleinfo" id="ruleInfo"></p>
+      <div class="ring big" id="rRing" style="--p:1"><span class="rn" id="rNum">00:00</span></div>
+      <div class="btnrow">
+        <button class="btn primary" id="rStart">시작</button>
+        <button class="btn plain" id="rReset">리셋</button>
+      </div>
+      <p class="who-h">걸린 사람을 누르면 +1잔</p>
+      <div class="who" id="rWho"></div>
+      <ol class="log" id="rLog"></ol>
+    </div>
+  </section>
+
+  <!-- 8. 경마 -->
+  <section class="panel" id="p-race" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🏇</span>인생 한방! 취중 질주 경마</h2>
+        <p class="sub">필살기·방해 1~8등 레이스</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>참가자마다 말이 하나씩, 말마다 <b>고유 필살기</b>가 있어요.</li>
+          <li><b>출발!</b> — 필살기·방해가 터지며 실시간 중계로 달려요.</li>
+          <li><b>전원</b>이 결승선을 통과하면 1~8등 순위로 정산해요.</li>
+        </ol>
+      </details>
+      <div class="maprow" id="raceMaps">
+        <button class="mapchip on" type="button" data-map="neon">🏟️ 네온 밤거리</button>
+        <button class="mapchip" type="button" data-map="beach">🏖️ 파타야 해변</button>
+        <button class="mapchip" type="button" data-map="ice">❄️ 혹한기 빙판</button>
+        <button class="mapchip" type="button" data-map="volcano">🌋 용암 트랙</button>
+      </div>
+      <div class="race-setup" id="raceSetup"></div>
+      <div class="race-actions">
+        <button class="btn tiny ghost" type="button" id="raceRandom">🎲 랜덤 배정</button>
+        <span class="racehint">이름을 누르면 캐릭터를 바꿔요 (20종)</span>
+      </div>
+      <button class="btn primary wide" id="raceStart">출발!</button>
+      <div class="racetrack" id="raceTrack"></div>
+      <div class="race-feed" id="raceFeed"></div>
+      <div class="race-result" id="raceResult" hidden></div>
+    </div>
+  </section>
+
+  <!-- 9. 미션 젠가 -->
+  <section class="panel" id="p-jenga" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🧱</span>흔들흔들! 와르르 미션 젠가</h2>
+        <p class="sub">블록 미션 · 붕괴 원샷</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>차례대로 젠가 블록을 <b>하나씩</b> 터치해서 뽑아요.</li>
+          <li>뽑을 때마다 <b>미션</b> 수행 + 흔들림 게이지가 쌓여요.</li>
+          <li>탑을 무너뜨린 사람은 <b>무조건 🍺 +1잔</b>!</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div class="gauge"><span>흔들림</span><div class="bar"><i class="fill" id="jgFill"></i></div><span id="jgPct">0%</span></div>
+      <div class="towerwrap"><div class="tower" id="jgTower"></div></div>
+      <div id="jgMsg"></div>
+      <button class="btn primary wide" id="jgReset">새 탑 쌓기</button>
+      <div class="statline"><span>뽑은 블록 <b id="jgPulls">0</b></span><span>남은 블록 <b id="jgLeft">36</b></span></div>
+    </div>
+  </section>
+
+  <!-- 10. 조커 -->
+  <section class="panel" id="p-joker" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">🃏</span>내 옆에 조커 있다!</h2>
+        <p class="sub">비밀 제시어 추리 · 조커 범인 찾기</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>참가자 수만큼 카드를 깔고, 그중 딱 1장이 <b>🃏 조커</b>! (3명 이상이면 <b>👑 K</b> 1장도 섞여요)</li>
+          <li><b>시민·K는 같은 제시어</b>, 조커는 <b>비슷한 다른 제시어</b>를 받아요. 돌아가며 한 마디씩 설명!</li>
+          <li>투표로 1명 지목 → 조커를 맞히면 <b>조커 혼자 🍺+1</b>, K를 지목하면 K가 <b>2명 직접 지목 🍺+1씩</b>, 시민이면 <b>조커 빼고 전원 🍺+1</b>.</li>
+          <li>⚠️ <b>K는 투표 끝날 때까지 K임을 밝히면 안 돼요</b> — 발설하면 K 벌주!</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div id="jkStage"></div>
+    </div>
+  </section>
+
+
+  <!-- 11. 왕게임 -->
+  <section class="panel" id="p-king" hidden role="tabpanel">
+    <div class="card">
+      <div class="ghead">
+        <h2><span class="ico">👑</span>오늘의 왕게임</h2>
+        <p class="sub">왕 1명 + 비밀 번호 · 왕의 명령은 절대적</p>
+      </div>
+      <details class="howto">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>1명만 <b>👑 왕</b>, 나머지는 <b>1~(N-1)번 비밀 번호</b>를 받아요.</li>
+          <li>한 명씩 카드를 몰래 확인하고 <b>가리기</b> → 다음 사람에게 넘겨요.</li>
+          <li><b>왕의 명령 타임</b> — 왕이 번호를 부르거나 <b>🎲 랜덤 명령</b>을 뽑아요.</li>
+          <li>마지막에 <b>번호 전체 공개!</b> — 누가 몇 번이었는지 짠, 그리고 벌주 정산!</li>
+        </ol>
+      </details>
+      <p class="turnpill" data-turn></p>
+      <div id="kgStage"></div>
+    </div>
+  </section>
+
+  <!-- 별점 · 후기 -->
+  <section class="rate" id="rate">
+    <h3>⭐ 오늘 술게임 어땠나요?</h3>
+    <p class="rsub">별을 눌러 주세요 — 다음 판이 더 재밌어져요</p>
+    <div class="stars" id="stars" role="radiogroup" aria-label="별점 1~5">
+      <button type="button" data-v="1" aria-label="별 1개">★</button>
+      <button type="button" data-v="2" aria-label="별 2개">★</button>
+      <button type="button" data-v="3" aria-label="별 3개">★</button>
+      <button type="button" data-v="4" aria-label="별 4개">★</button>
+      <button type="button" data-v="5" aria-label="별 5개">★</button>
+    </div>
+    <div id="rateDone" hidden>
+      <p class="rthanks" id="rThanks">고마워요! 다음 잔은 더 즐겁게 🍻</p>
+      <div class="rate-actions">
+        <a class="btn ghost" id="formLink" href="#" target="_blank" rel="noopener" hidden>📝 구글 폼으로 후기</a>
+        <button class="btn plain" id="writeReview" type="button">여기에 한줄 후기 쓰기</button>
+      </div>
+      <div id="reviewBox" hidden>
+        <textarea id="reviewText" maxlength="140" placeholder="한줄 후기 (예: 경마 필살기 터질 때 다들 소리 질렀어요)"></textarea>
+        <button class="btn primary wide" id="saveReview" type="button">후기 저장</button>
+      </div>
+      <ul class="revlist" id="reviewList"></ul>
+      <a class="rl-send" href="prompt:오락실에 남긴 별점이랑 한줄 후기 확인해서 정리해줘">엘에게 보내기 →</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="qrbox">
+      <img src="qr.png" alt="웹앱 QR 코드" width="120" height="120">
+      <div>
+        <p class="fq">친구 폰으로 바로 열기</p>
+        <p class="furl">kimchoongjung-dev.github.io/<br>oneul-bokbulbok/</p>
+        <p class="fnote">QR을 찍거나 주소를 보내면 술자리 인원 모두 함께 할 수 있어요</p>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<!-- 참가자 & 벌주판 -->
+<div class="sheet" id="board" aria-hidden="true">
+  <div class="sheetbg" data-close></div>
+  <div class="sheetcard" role="dialog" aria-modal="true" aria-label="참가자와 벌주판">
+    <div class="sheethead">
+      <h2>참가자 &amp; 벌주판</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="hint">이름을 눌러 고치고, 🍺 로 한 잔씩 쌓아요. <b>2~8명</b></p>
+    <ul class="plist" id="plist"></ul>
+    <button class="btn ghost wide" id="addPlayer">+ 참가자 추가</button>
+    <h3 class="rankh">🍺 벌주 순위</h3>
+    <ol class="rank" id="rank"></ol>
+    <div class="sheetfoot">
+      <button class="btn tiny plain" id="resetCups">벌주 초기화</button>
+      <button class="btn tiny" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 경마 캐릭터 고르기 -->
+<div class="sheet" id="charSheet" aria-hidden="true">
+  <div class="sheetbg" data-close2></div>
+  <div class="sheetcard" role="dialog" aria-modal="true" aria-label="경마 캐릭터 고르기">
+    <div class="sheethead">
+      <h2 id="charTitle">캐릭터 고르기</h2>
+      <button class="x" type="button" data-close2 aria-label="닫기">✕</button>
+    </div>
+    <p class="hint">20종 캐릭터 — 각자 <b>고유 필살기</b>가 있어요</p>
+    <div class="chargrid" id="charGrid"></div>
+  </div>
+</div>
+
+<div class="flash" id="flash"></div>
+<div class="toastwrap" id="toasts"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="web.js" defer></script>
+</body>
+</html>

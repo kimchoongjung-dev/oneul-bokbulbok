@@ -392,7 +392,7 @@
     { id: 'bomb', cat: 'battle', icon: '\uD83D\uDCA3', label: '폭탄', title: '폭탄 돌리기', pl: 2, how: '폭탄 돌리다 터진 사람이 한 잔' },
     { id: 'race', cat: 'battle', icon: '\uD83C\uDFC7', label: '경마', title: '취중 경마', pl: 2, how: '말들이 달리기, 꼴등이 한 잔' },
     { id: 'jenga', cat: 'battle', icon: '\uD83E\uDDF1', label: '젠가', title: '미션 젠가', pl: 2, how: '블록 뽑으며 미션, 무너뜨리면 한 잔' },
-    { id: 'marble', cat: 'battle', icon: '\uD83C\uDFB2', label: '마블', title: '뭉치마블', pl: 2, how: '주사위 굴려 20칸 술게임 미션' }
+    { id: 'marble', cat: 'battle', icon: '\uD83C\uDFB2', label: '마블', title: '뭉치마블', pl: 2, how: '주사위로 20칸 미션' }
   ];
 
   var activeGame = 'words';

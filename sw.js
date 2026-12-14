@@ -1,5 +1,5 @@
 /* 오늘 밤 복불복 — 오프라인 캐시 (앱처럼 설치용) */
-const CACHE = 'bokbulbok-v1';
+const CACHE = 'bokbulbok-v2';
 const ASSETS = ['./', './index.html', './app.css', './app.js', './data.js', './qr.png',
   './manifest.json', './icon-192.png', './icon-512.png', './web.js'];
 

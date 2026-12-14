@@ -100,6 +100,8 @@
       case 'boom': tone(95, 0.45, 'sawtooth', 0.12); tone(58, 0.6, 'sine', 0.1, 0.04); break;
       case 'win': [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.18, 'triangle', 0.06, i * 0.09); }); break;
       case 'click': tone(620, 0.035, 'square', 0.022); break;
+      /* 카드·제비 뽑기 전용 — 역할과 무관하게 항상 똑같은 소리 (조커/왕/시민 구분 불가) */
+      case 'card': tone(430, 0.055, 'triangle', 0.032); tone(300, 0.06, 'triangle', 0.024, 0.055); break;
     }
   }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
@@ -210,6 +212,7 @@
     note.className = 'pnote'; note.textContent = roster.length + '/8명';
     s.appendChild(note);
     $('#totCups').textContent = totalCups();
+    if ($('#pCount')) $('#pCount').textContent = roster.length;
     var on = s.querySelector('.on');
     if (on && on.scrollIntoView) { try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { } }
   }
@@ -353,68 +356,143 @@
 
   /* ============================= motion mute ============================= */
   function syncMute() {
-    var b = $('#muteBtn');
-    b.textContent = muted ? '🔇' : (BGM.on ? '🎵' : '🔈');
-    b.title = muted ? 'BGM·효과음 꺼짐' : (BGM.on ? 'BGM·효과음 켜짐' : 'BGM 꺼짐');
-    b.setAttribute('aria-label', muted ? 'BGM과 효과음 켜기' : 'BGM과 효과음 끄기');
-    b.classList.toggle('off', muted);
+    var txt = muted ? '🔇' : (BGM.on ? '🎵' : '🔈');
+    var title = muted ? 'BGM·효과음 꺼짐' : (BGM.on ? 'BGM·효과음 켜짐' : 'BGM 꺼짐');
+    var label = muted ? 'BGM과 효과음 켜기' : 'BGM과 효과음 끄기';
+    $$('.js-mute').forEach(function (b) {
+      b.textContent = txt;
+      b.title = title;
+      b.setAttribute('aria-label', label);
+      b.classList.toggle('off', muted);
+    });
   }
 
-  /* ============================= tabs ============================= */
-  var GAME_LIST = [
-    { id: 'words', cat: 'quiz', icon: '⚡', label: '3초컷', desc: '두 글자로 네 글자' },
-    { id: 'cap', cat: 'quiz', icon: '🌍', label: '수도', desc: '국기 보고 수도' },
-    { id: 'hero', cat: 'quiz', icon: '🏛️', label: '위인', desc: '설명 듣고 위인' },
-    { id: 'cho', cat: 'quiz', icon: '🔤', label: '초성', desc: '초성 보고 단어' },
-    { id: 'lyr', cat: 'quiz', icon: '🎵', label: '노래', desc: '가사 보고 노래' },
-    { id: 'ban', cat: 'psych', icon: '🚫', label: '입조심', desc: '금지어 빼고 말하기' },
-    { id: 'joker', cat: 'psych', icon: '🃏', label: '조커', desc: '조커를 뽑은 사람' },
-    { id: 'king', cat: 'psych', icon: '👑', label: '왕게임', desc: '왕의 명령 따르기' },
-    { id: 'rule', cat: 'psych', icon: '🤐', label: '영어원샷', desc: '영어로만 말하기' },
-    { id: 'frog', cat: 'battle', icon: '🐸', label: '청개구리', desc: '반대로 말하기' },
-    { id: 'bomb', cat: 'battle', icon: '💣', label: '폭탄', desc: '폭탄 돌리기' },
-    { id: 'race', cat: 'battle', icon: '🏇', label: '경마', desc: '말 달리기 대결' },
-    { id: 'jenga', cat: 'battle', icon: '🧱', label: '젠가', desc: '미션 젠가' }
+  /* ============================= 화면 전환 : 홈 → 카테고리 → 게임 ============================= */
+  var CATS = [
+    { id: 'all', icon: '\uD83C\uDFB2', name: '전체 보기' },
+    { id: 'quiz', icon: '\uD83E\uDDE0', name: '3초 퀴즈류' },
+    { id: 'psych', icon: '\uD83D\uDE08', name: '눈치\u00B7심리전' },
+    { id: 'battle', icon: '\uD83C\uDFC6', name: '대결\u00B7복불복' }
   ];
-  var activeGame = 'words';
-  var catView = 'all';   /* 'all' = 전체 보기 */
-  var shown = {};
 
-  function renderTabs(cat) {
-    if (cat) catView = cat;
-    var nav = $('#tabs');
-    nav.innerHTML = '';
-    var list = catView === 'all' ? GAME_LIST : GAME_LIST.filter(function (g) { return g.cat === catView; });
-    list.forEach(function (g) {
-      var b = document.createElement('button');
-      b.className = 'tab' + (g.id === activeGame ? ' on' : '');
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('data-game', g.id);
-      b.setAttribute('aria-selected', g.id === activeGame ? 'true' : 'false');
-      b.innerHTML = '<b>' + g.icon + '</b><span>' + g.label + '</span>' + (g.desc ? '<em>' + g.desc + '</em>' : '');
-      b.addEventListener('click', function () { showGame(g.id); });
-      nav.appendChild(b);
-    });
-    $$('#catTabs .cat3').forEach(function (c) {
-      c.classList.toggle('on', c.getAttribute('data-cat') === catView);
-    });
-  }
+  /* 카드에는 이모지 + 굵은 이름 + 한 줄만 (술자리에서 바로 읽히게) */
+  var GAME_LIST = [
+    { id: 'words', cat: 'quiz', icon: '\u26A1', label: '3초컷', title: '3초 컷', pl: 2, how: '두 글자로 시작하는 네 글자를 3초 안에' },
+    { id: 'cap', cat: 'quiz', icon: '\uD83C\uDF0D', label: '수도', title: '나라\u00B7수도', pl: 2, how: '국기를 보고 그 나라 수도를 3초 안에' },
+    { id: 'hero', cat: 'quiz', icon: '\uD83C\uDFDB\uFE0F', label: '위인', title: '위인 퀴즈', pl: 2, how: '힌트만 보고 위인 이름을 3초 안에' },
+    { id: 'cho', cat: 'quiz', icon: '\uD83D\uDD24', label: '초성', title: '초성 퀴즈', pl: 2, how: '초성만 보고 단어를 3초 안에' },
+    { id: 'lyr', cat: 'quiz', icon: '\uD83C\uDFB5', label: '노래', title: '노래 맞히기', pl: 2, how: '가사 한 소절만 보고 곡 제목 맞히기' },
+    { id: 'ban', cat: 'psych', icon: '\uD83D\uDEAB', label: '입조심', title: '입 조심', pl: 2, how: '금지어 빼고 주제에 맞는 말 하기' },
+    { id: 'joker', cat: 'psych', icon: '\uD83C\uDCCF', label: '조커', title: '조커 찾기', pl: 3, how: '제시어가 다른 조커 한 명을 찾아내기' },
+    { id: 'king', cat: 'psych', icon: '\uD83D\uDC51', label: '왕게임', title: '왕게임', pl: 3, how: '비밀 번호를 받고 왕의 명령 따르기' },
+    { id: 'rule', cat: 'psych', icon: '\uD83E\uDD10', label: '영어원샷', title: '영어 원샷', pl: 2, how: '영어\u00B7말하기 금지, 어기면 한 잔' },
+    { id: 'frog', cat: 'battle', icon: '\uD83D\uDC38', label: '청개구리', title: '청개구리', pl: 2, how: '손과 조건을 보고 2초 안에 내기' },
+    { id: 'bomb', cat: 'battle', icon: '\uD83D\uDCA3', label: '폭탄', title: '폭탄 돌리기', pl: 2, how: '폭탄 돌리다 터진 사람이 한 잔' },
+    { id: 'race', cat: 'battle', icon: '\uD83C\uDFC7', label: '경마', title: '취중 경마', pl: 2, how: '말들이 달리기, 꼴등이 한 잔' },
+    { id: 'jenga', cat: 'battle', icon: '\uD83E\uDDF1', label: '젠가', title: '미션 젠가', pl: 2, how: '블록 뽑으며 미션, 무너뜨리면 한 잔' }
+  ];
+
+  var activeGame = 'words';
+  var catView = 'all';       /* 지금 보고 있는 카테고리 */
+  var VIEW = 'home';         /* 'home' | 'cat' | 'game' */
+
   function catOf(id) {
     for (var i = 0; i < GAME_LIST.length; i++) if (GAME_LIST[i].id === id) return GAME_LIST[i].cat;
     return 'quiz';
   }
+  function catInfo(id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i];
+    return CATS[0];
+  }
+  function poolOf(cat) {
+    return cat === 'all' ? GAME_LIST : GAME_LIST.filter(function (g) { return g.cat === cat; });
+  }
 
-  function showGame(id) {
-    if (!id) return;
-    activeGame = id;
-    renderTabs(catView);
-    $$('.panel').forEach(function (p) { p.hidden = p.id !== 'p-' + id; });
+  /* --- 홈 : 큰 카테고리 카드 4장 --- */
+  function renderCatCards() {
+    var box = $('#catCards'); if (!box) return;
+    box.innerHTML = '';
+    CATS.forEach(function (c) {
+      var n = poolOf(c.id).length;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'catcard tone-' + c.id;
+      b.setAttribute('data-cat', c.id);
+      b.innerHTML = '<span class="emblem"><span class="ei">' + c.icon + '</span></span>' +
+        '<span class="cc-txt"><span class="cc-name">' + c.name + '</span>' +
+        '<span class="cc-count">' + n + '가지 게임</span></span>' +
+        '<span class="cc-go">\u203A</span>';
+      b.addEventListener('click', function () { goCat(c.id); });
+      box.appendChild(b);
+    });
+  }
+
+  /* --- 카테고리 : 큰 게임 카드 --- */
+  function renderGameCards() {
+    var box = $('#gameCards'); if (!box) return;
+    var c = catInfo(catView), pool = poolOf(catView);
+    $('#catIco').textContent = c.icon;
+    $('#catTitle').textContent = c.name;
+    $('#catSub').textContent = pool.length + '가지를 골라 누르면 바로 시작';
+    var em = $('.catEmblem'); if (em) em.className = 'catEmblem tone-' + c.id;
+    box.innerHTML = '';
+    pool.forEach(function (g) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gamecard g-' + g.id;
+      b.setAttribute('data-game', g.id);
+      b.innerHTML = '<span class="gemblem"><span>' + g.icon + '</span></span>' +
+        '<span class="gc-name">' + g.title + '</span>' +
+        '<span class="gc-how">' + (g.pl > 2 ? '<b class="pl">' + g.pl + '\uBA85+</b>' : '') + g.how + '</span>';
+      b.addEventListener('click', function () { goGame(g.id); });
+      box.appendChild(b);
+    });
+  }
+
+  function paintView() {
+    ['home', 'cat', 'game'].forEach(function (v) {
+      var el = $('#v-' + v); if (!el) return;
+      el.hidden = (v !== VIEW);
+    });
+    var cur = $('#v-' + VIEW);
+    if (cur) { cur.classList.remove('anim'); void cur.offsetWidth; cur.classList.add('anim'); }
+    if (VIEW === 'game') {
+      var g = null;
+      for (var i = 0; i < GAME_LIST.length; i++) if (GAME_LIST[i].id === activeGame) g = GAME_LIST[i];
+      if (g && $('#gameNow')) { $('#gameNow').textContent = g.title; $('#gameNowIco').textContent = g.icon; }
+    }
+  }
+
+  function showPanel(id) {
+    $$('#v-game .panel').forEach(function (p) { p.hidden = p.id !== 'p-' + id; });
+  }
+
+  function nav(view, cat, game, isPop) {
+    if (cat) catView = cat;
+    if (game) activeGame = game;
+    if (view === 'game' && catView !== 'all' && catOf(activeGame) !== catView) catView = catOf(activeGame);
+    VIEW = view;
     stopLive();
-    track('game_play', { game_id: id, game_name: GAME_TITLES[id] || id });
-    var g = GAMES[id];
-    if (g && g.show) g.show();
-    window.scrollTo(0, 0);
+    if (view === 'cat') renderGameCards();
+    if (view === 'game') {
+      showPanel(activeGame);
+      track('game_play', { game_id: activeGame, game_name: GAME_TITLES[activeGame] || activeGame });
+      var g = GAMES[activeGame];
+      if (g && g.show) g.show();
+    }
+    paintView();
+    try { window.scrollTo(0, 0); } catch (e) { }
+    if (!isPop) { try { history.pushState({ v: VIEW, c: catView, g: activeGame }, ''); } catch (e) { } }
+  }
+
+  function goHome() { nav('home', 'all', null, false); sfx('click'); buzz(8); }
+  function goCat(cat) { nav('cat', cat, null, false); sfx('click'); buzz(8); }
+  function goGame(id) { nav('game', catView, id, false); sfx('go'); buzz(14); }
+  function goBackToList() { nav('cat', catView, null, false); sfx('click'); }
+
+  function onPop(e) {
+    var st = e.state || { v: 'home' };
+    nav(st.v || 'home', st.c || 'all', st.g || activeGame, true);
   }
 
   /* ============================= countdown ============================= */
@@ -1464,7 +1542,7 @@
       '<small>' + (role === 'joker' ? '조커 (범인)' : role === 'king' ? 'K (킹)' : '선량한 시민') + '</small>' +
       '<b class="word">' + esc(word) + '</b>' +
       (role === 'king' ? '<em class="warn">K임을 밝히면 벌주!</em>' : '') + '</span>';
-    sfx(role === 'joker' ? 'fail' : 'ok');
+    sfx('card');   /* 역할(조커/시민/K)과 무관하게 동일한 소리 */
     $('#jkAct').innerHTML = '<button class="btn ok wide" id="jkHide">확인 완료 (가리기)</button>';
     $('#jkHide').onclick = jkHide;
   }
@@ -1846,7 +1924,7 @@
     if (KG.used[i]) return;
     if (KG.drawn[KG.order[KG.idx]] !== undefined) return;
     KG.pulled = i;
-    sfx('ok');
+    sfx('card');   /* 왕/번호 구분 없이 동일한 소리 */
     kgRender();
   }
 
@@ -1902,23 +1980,19 @@
   function boot() {
     renderStrip(); updateTurnLabels(); syncMute();
 
-    // 카테고리 + 탭
-    $$('#catTabs .cat3').forEach(function (c) {
-      c.addEventListener('click', function () {
-        var cat = c.getAttribute('data-cat');
-        var pool = cat === 'all' ? GAME_LIST : GAME_LIST.filter(function (g) { return g.cat === cat; });
-        var first = pool[0];
-        activeGame = first.id;
-        renderTabs(cat);
-        showGame(first.id);
-        sfx('click');
-      });
-    });
-    renderTabs('all');
+    // 화면(홈 → 카테고리 → 게임) 준비
+    renderCatCards();
+    try { history.replaceState({ v: VIEW, c: catView, g: activeGame }, ''); } catch (e) { }
+    window.addEventListener('popstate', onPop);
+    nav('home', 'all', null, true);
+    if ($('#backHome')) $('#backHome').addEventListener('click', goHome);
+    if ($('#backCat')) $('#backCat').addEventListener('click', goBackToList);
 
     // header
-    $('#openBoard').addEventListener('click', openBoard);
-    $('#muteBtn').addEventListener('click', function () { setSound(muted); });
+    $$('.js-board').forEach(function (b) { b.addEventListener('click', openBoard); });
+    $$('.js-mute').forEach(function (b) {
+      b.addEventListener('click', function () { setSound(muted); });
+    });
     $$('[data-close]').forEach(function (el) { el.addEventListener('click', closeBoard); });
     $('#addPlayer').addEventListener('click', addPlayer);
     $('#resetCups').addEventListener('click', resetCups);

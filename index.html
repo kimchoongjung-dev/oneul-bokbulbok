@@ -14,40 +14,115 @@
 <meta name="apple-mobile-web-app-title" content="복불복">
 </head>
 <body>
-<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="scan"></div>
+<div class="stageBg" aria-hidden="true">
+  <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+  <div class="floor"></div><div class="vignette"></div>
+</div>
+<div class="scan" aria-hidden="true"></div>
 
-<div class="topbar">
+<!-- ============ 화면 1 : 홈 · 카테고리 선택 ============ -->
+<section class="view view-home" id="v-home" aria-label="카테고리 선택">
   <div class="inner">
-    <header class="top">
+
+    <header class="vtop homeTop">
       <div class="brand">
-        <span class="logo">🍻</span>
+        <span class="logo3d"><span class="lgi">🍻</span></span>
         <div class="bt">
           <h1>오늘 밤 복불복</h1>
-          <p>나PD 술자리 오락실 · 1박 2일 · 신서유기 · 지구오락실</p>
+          <p>나PD 술자리 오락실 · 13가지</p>
         </div>
       </div>
       <div class="topbtns">
-        <button class="iconbtn" id="muteBtn" aria-label="소리 켜기/끄기" title="소리">🔊</button>
-        <button class="cupbtn" id="openBoard" aria-label="참가자와 벌주판 열기">
+        <button class="iconbtn js-mute" type="button" aria-label="소리 켜기/끄기" title="소리">🔊</button>
+        <button class="cupbtn js-board" type="button" aria-label="참가자와 벌주판 열기" title="참가자·벌주판">
           <span class="tot" id="totCups">0</span><span class="cup">🍺</span>
         </button>
       </div>
     </header>
 
-    <nav class="cats3" id="catTabs" aria-label="게임 분류">
-      <button class="cat3 on" type="button" data-cat="all"><span class="ci">🎲</span><span>전체</span></button>
-      <button class="cat3" type="button" data-cat="quiz"><span class="ci">🧠</span><span>3초 퀴즈류</span></button>
-      <button class="cat3" type="button" data-cat="psych"><span class="ci">😈</span><span>눈치·심리전</span></button>
-      <button class="cat3" type="button" data-cat="battle"><span class="ci">🏆</span><span>대결·복불복</span></button>
-    </nav>
-    <nav class="tabs" id="tabs" role="tablist" aria-label="게임 선택"></nav>
+    <div class="lobby">
+      <h2 class="lobbyH">오늘은 뭐로 <em>달릴까?</em></h2>
+      <p class="lobbyS">카테고리를 고르세요</p>
+    </div>
 
-    <div class="strip" id="strip" aria-label="참가자와 차례"></div>
+    <div class="psec">
+      <div class="psecH">
+        <span>참가자 <b id="pCount">4</b>명</span>
+        <button class="pedit js-board" type="button">편집</button>
+      </div>
+      <div class="strip" id="strip" aria-label="참가자와 차례"></div>
+    </div>
+
+    <div class="catgrid" id="catCards" aria-label="게임 카테고리"></div>
+
+    <!-- 별점 · 후기 -->
+    <section class="rate" id="rate">
+      <h3>⭐ 오늘 술게임 어땠나요?</h3>
+      <p class="rsub">별을 눌러 주세요 — 다음 판이 더 재밌어져요</p>
+      <div class="stars" id="stars" role="radiogroup" aria-label="별점 1~5">
+        <button type="button" data-v="1" aria-label="별 1개">★</button>
+        <button type="button" data-v="2" aria-label="별 2개">★</button>
+        <button type="button" data-v="3" aria-label="별 3개">★</button>
+        <button type="button" data-v="4" aria-label="별 4개">★</button>
+        <button type="button" data-v="5" aria-label="별 5개">★</button>
+      </div>
+      <div id="rateDone" hidden>
+        <p class="rthanks" id="rThanks">고마워요! 다음 잔은 더 즐겁게 🍻</p>
+        <div class="rate-actions">
+          <a class="btn ghost" id="formLink" href="#" target="_blank" rel="noopener" hidden>📝 구글 폼으로 후기</a>
+          <button class="btn plain" id="writeReview" type="button">여기에 한줄 후기 쓰기</button>
+        </div>
+        <div id="reviewBox" hidden>
+          <textarea id="reviewText" maxlength="140" placeholder="한줄 후기 (예: 경마 필살기 터질 때 다들 소리 질렀어요)"></textarea>
+          <button class="btn primary wide" id="saveReview" type="button">후기 저장</button>
+        </div>
+        <ul class="revlist" id="reviewList"></ul>
+        <a class="rl-send" href="prompt:오락실에 남긴 별점이랑 한줄 후기 확인해서 정리해줘">엘에게 보내기 →</a>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="qrbox">
+        <img src="qr.png" alt="웹앱 QR 코드" width="120" height="120">
+        <div>
+          <p class="fq">친구 폰으로 바로 열기</p>
+          <p class="furl">kimchoongjung-dev.github.io/<br>oneul-bokbulbok/</p>
+          <p class="fnote">QR을 찍거나 주소를 보내면 술자리 인원 모두 함께 할 수 있어요</p>
+        </div>
+      </div>
+    </footer>
+
+    <p class="homeFootHint">🍻 취기는 즐겁게, 물은 충분히 — 오늘 밤도 안전하게!</p>
   </div>
-</div>
+</section>
 
-<main class="inner" id="main">
+<!-- ============ 화면 2 : 카테고리별 게임 목록 ============ -->
+<section class="view view-cat" id="v-cat" hidden aria-label="게임 목록">
+  <div class="inner">
+    <div class="vtop catTop">
+      <button class="backbtn" id="backHome" type="button"><span class="ar">←</span><span>카테고리 선택으로</span></button>
+      <button class="iconbtn js-mute" type="button" aria-label="소리 켜기/끄기" title="소리">🔊</button>
+    </div>
+    <div class="catHead">
+      <span class="catEmblem"><span class="cei" id="catIco">🎲</span></span>
+      <div class="catHTxt">
+        <h2 id="catTitle">전체 보기</h2>
+        <p id="catSub">13가지 게임</p>
+      </div>
+    </div>
+    <div class="gamegrid" id="gameCards" aria-label="게임 고르기"></div>
+    <p class="catFoot">누르면 바로 시작해요</p>
+  </div>
+</section>
 
+<!-- ============ 화면 3 : 게임 실행 (풀스크린) ============ -->
+<section class="view view-game" id="v-game" hidden aria-label="게임 플레이">
+  <div class="vtop gameTop">
+    <button class="backbtn" id="backCat" type="button"><span class="ar">←</span><span>게임 목록으로</span></button>
+    <span class="gameNow"><span class="gni" id="gameNowIco">⚡</span><span id="gameNow">3초 컷</span></span>
+    <button class="iconbtn js-mute" type="button" aria-label="소리 켜기/끄기" title="소리">🔊</button>
+  </div>
+  <main class="inner" id="main">
   <!-- 1. 3초 컷 -->
   <section class="panel" id="p-words" role="tabpanel">
     <div class="card">
@@ -465,43 +540,8 @@
     </div>
   </section>
 
-  <!-- 별점 · 후기 -->
-  <section class="rate" id="rate">
-    <h3>⭐ 오늘 술게임 어땠나요?</h3>
-    <p class="rsub">별을 눌러 주세요 — 다음 판이 더 재밌어져요</p>
-    <div class="stars" id="stars" role="radiogroup" aria-label="별점 1~5">
-      <button type="button" data-v="1" aria-label="별 1개">★</button>
-      <button type="button" data-v="2" aria-label="별 2개">★</button>
-      <button type="button" data-v="3" aria-label="별 3개">★</button>
-      <button type="button" data-v="4" aria-label="별 4개">★</button>
-      <button type="button" data-v="5" aria-label="별 5개">★</button>
-    </div>
-    <div id="rateDone" hidden>
-      <p class="rthanks" id="rThanks">고마워요! 다음 잔은 더 즐겁게 🍻</p>
-      <div class="rate-actions">
-        <a class="btn ghost" id="formLink" href="#" target="_blank" rel="noopener" hidden>📝 구글 폼으로 후기</a>
-        <button class="btn plain" id="writeReview" type="button">여기에 한줄 후기 쓰기</button>
-      </div>
-      <div id="reviewBox" hidden>
-        <textarea id="reviewText" maxlength="140" placeholder="한줄 후기 (예: 경마 필살기 터질 때 다들 소리 질렀어요)"></textarea>
-        <button class="btn primary wide" id="saveReview" type="button">후기 저장</button>
-      </div>
-      <ul class="revlist" id="reviewList"></ul>
-      <a class="rl-send" href="prompt:오락실에 남긴 별점이랑 한줄 후기 확인해서 정리해줘">엘에게 보내기 →</a>
-    </div>
-  </section>
-
-  <footer class="foot">
-    <div class="qrbox">
-      <img src="qr.png" alt="웹앱 QR 코드" width="120" height="120">
-      <div>
-        <p class="fq">친구 폰으로 바로 열기</p>
-        <p class="furl">kimchoongjung-dev.github.io/<br>oneul-bokbulbok/</p>
-        <p class="fnote">QR을 찍거나 주소를 보내면 술자리 인원 모두 함께 할 수 있어요</p>
-      </div>
-    </div>
-  </footer>
-</main>
+  </main>
+</section>
 
 <!-- 참가자 & 벌주판 -->
 <div class="sheet" id="board" aria-hidden="true">

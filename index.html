@@ -443,33 +443,47 @@
   <!-- 8. 경마 -->
   <section class="panel" id="p-race" hidden role="tabpanel">
     <div class="card">
-      <div class="ghead">
-        <h2><span class="ico">🏇</span>인생 한방! 취중 질주 경마</h2>
-        <p class="sub">필살기·방해 1~8등 레이스</p>
+
+      <!-- 1단계 : 말 고르기 -->
+      <div class="rstep" id="raceStep1">
+        <div class="rstepH"><span class="sn">1</span><h2>말 고르기</h2></div>
+        <p class="rstepS">이름을 누르면 20종 말을 바꿀요</p>
+        <div class="race-setup" id="raceSetup"></div>
+        <button class="btn ghost wide" type="button" id="raceRandom">🎲 랜덤 배정</button>
+        <button class="btn primary wide" type="button" id="raceNext">다음 · 맵 고르기 →</button>
       </div>
-      <details class="howto">
-        <summary>📖 게임 방법</summary>
-        <ol>
-          <li>참가자마다 말이 하나씩, 말마다 <b>고유 필살기</b>가 있어요.</li>
-          <li><b>출발!</b> — 필살기·방해가 터지며 실시간 중계로 달려요.</li>
-          <li><b>전원</b>이 결승선을 통과하면 1~8등 순위로 정산해요.</li>
-        </ol>
-      </details>
-      <div class="maprow" id="raceMaps">
-        <button class="mapchip on" type="button" data-map="neon">🏟️ 네온 밤거리</button>
-        <button class="mapchip" type="button" data-map="beach">🏖️ 파타야 해변</button>
-        <button class="mapchip" type="button" data-map="ice">❄️ 혹한기 빙판</button>
-        <button class="mapchip" type="button" data-map="volcano">🌋 용암 트랙</button>
+
+      <!-- 2단계 : 맵 고르기 -->
+      <div class="rstep" id="raceStep2" hidden>
+        <div class="rstepH"><span class="sn">2</span><h2>맵 고르기</h2></div>
+        <p class="rstepS">어디서 달릴까요?</p>
+        <div class="maprow bigmap" id="raceMaps">
+          <button class="mapchip on" type="button" data-map="neon"><span class="mi">🏟️</span><span class="mn">네온 밤거리</span></button>
+          <button class="mapchip" type="button" data-map="beach"><span class="mi">🏖️</span><span class="mn">파타야 해변</span></button>
+          <button class="mapchip" type="button" data-map="ice"><span class="mi">❄️</span><span class="mn">혹한기 빙판</span></button>
+          <button class="mapchip" type="button" data-map="volcano"><span class="mi">🌋</span><span class="mn">용암 트랙</span></button>
+        </div>
+        <div class="rstepBtns">
+          <button class="btn plain" type="button" id="raceBack1">← 말 고르기</button>
+          <button class="btn primary" type="button" id="raceStart">출발! 🏁</button>
+        </div>
       </div>
-      <div class="race-setup" id="raceSetup"></div>
-      <div class="race-actions">
-        <button class="btn tiny ghost" type="button" id="raceRandom">🎲 랜덤 배정</button>
-        <span class="racehint">이름을 누르면 캐릭터를 바꿔요 (20종)</span>
+
+      <!-- 3단계 : 경기 -->
+      <div class="rstep" id="raceStep3" hidden>
+        <div class="race-top">
+          <span class="raceMapName" id="raceMapName">🏟️ 네온 밤거리</span>
+          <span class="live"><i></i>LIVE</span>
+        </div>
+        <div class="racetrack" id="raceTrack"></div>
+        <div class="race-feed" id="raceFeed"></div>
+        <div class="race-result" id="raceResult" hidden></div>
+        <div class="rstepBtns" id="raceAgainRow" hidden>
+          <button class="btn plain" type="button" id="raceReset">← 처음부터</button>
+          <button class="btn primary" type="button" id="raceAgain">한 판 더! 🏁</button>
+        </div>
       </div>
-      <button class="btn primary wide" id="raceStart">출발!</button>
-      <div class="racetrack" id="raceTrack"></div>
-      <div class="race-feed" id="raceFeed"></div>
-      <div class="race-result" id="raceResult" hidden></div>
+
     </div>
   </section>
 
@@ -537,6 +551,42 @@
       </details>
       <p class="turnpill" data-turn></p>
       <div id="kgStage"></div>
+    </div>
+  </section>
+
+  <!-- 14. 뭉치마블 -->
+  <section class="panel" id="p-marble" hidden role="tabpanel">
+    <div class="card marblecard">
+      <div class="mboard" id="mBoard">
+        <div class="mcenter">
+          <p class="mTitle">🎲 뭉치마블</p>
+          <div class="mDice" id="mDice">
+            <div class="die" id="mDie1"></div>
+            <div class="die" id="mDie2"></div>
+          </div>
+          <button class="btn primary mRollBtn" id="mRoll" type="button">🎲 주사위 굴리기</button>
+          <p class="mTurn" id="mTurn">차례 뭉치1</p>
+        </div>
+      </div>
+      <div class="mFeed" id="mFeed"></div>
+      <div class="mLegend" id="mLegend"></div>
+      <details class="howto mbHow">
+        <summary>📖 게임 방법</summary>
+        <ol>
+          <li>차례대로 <b>주사위 두 개</b>를 굴려요 (2~12칸).</li>
+          <li>도착한 칸의 <b>미션</b>이 바로 뜨고, 확인을 누르면 다음 사람!</li>
+          <li><b>더블</b>이면 한 번 더, 🏝 무인도는 한 턴 쉽니다.</li>
+        </ol>
+      </details>
+      <div class="mmission" id="mMission" hidden>
+        <div class="mmCard">
+          <span class="mmIco" id="mmIco">🍺</span>
+          <h3 id="mmName">한 잔</h3>
+          <p id="mmDesc">설명</p>
+          <div class="mmPick" id="mmPick"></div>
+          <button class="btn primary wide" type="button" id="mmOk">확인</button>
+        </div>
+      </div>
     </div>
   </section>
 

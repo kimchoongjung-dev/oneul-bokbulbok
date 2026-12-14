@@ -42,7 +42,7 @@
     words: '3초 컷 두 글자 살리기', ban: '입 조심 이건 빼고 말해', frog: '청개구리 반대로 짠',
     cap: '3초 나라·수도 퀴즈', hero: '3초 위인 인물 퀴즈', cho: '3초 초성 퀴즈',
     lyr: '가사 1초 노래 맞히기', bomb: '폭탄·까나리', rule: '영어 원샷 마우스 디톡스',
-    race: '취중 질주 경마', jenga: '미션 젠가', joker: '내 옆에 조커 있다'
+    race: '취중 질주 경마', jenga: '미션 젠가', joker: '내 옆에 조커 있다', marble: '뭉치마블'
   };
   function read(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -327,6 +327,7 @@
     RACE.owners = {}; JK.phase = 'idle';
     saveRoster(); buildBoardList(); renderStrip(); renderRank(); buildWho(); raceSetup();
     if (activeGame === 'joker') jkRender();
+    if (MB.order.length) mbReset();
     toast(esc(name) + ' 추가! 이름을 눌러 고치세요');
   }
   function removePlayer(id) {
@@ -338,6 +339,7 @@
     write(K.turn, turn);
     buildBoardList(); renderStrip(); updateTurnLabels(); renderRank(); buildWho(); raceSetup();
     if (activeGame === 'joker') jkRender();
+    if (MB.order.length) mbReset();
     toast('참가자를 뺐어요');
   }
 
@@ -389,7 +391,8 @@
     { id: 'frog', cat: 'battle', icon: '\uD83D\uDC38', label: '청개구리', title: '청개구리', pl: 2, how: '손과 조건을 보고 2초 안에 내기' },
     { id: 'bomb', cat: 'battle', icon: '\uD83D\uDCA3', label: '폭탄', title: '폭탄 돌리기', pl: 2, how: '폭탄 돌리다 터진 사람이 한 잔' },
     { id: 'race', cat: 'battle', icon: '\uD83C\uDFC7', label: '경마', title: '취중 경마', pl: 2, how: '말들이 달리기, 꼴등이 한 잔' },
-    { id: 'jenga', cat: 'battle', icon: '\uD83E\uDDF1', label: '젠가', title: '미션 젠가', pl: 2, how: '블록 뽑으며 미션, 무너뜨리면 한 잔' }
+    { id: 'jenga', cat: 'battle', icon: '\uD83E\uDDF1', label: '젠가', title: '미션 젠가', pl: 2, how: '블록 뽑으며 미션, 무너뜨리면 한 잔' },
+    { id: 'marble', cat: 'battle', icon: '\uD83C\uDFB2', label: '마블', title: '뭉치마블', pl: 2, how: '주사위 굴려 20칸 술게임 미션' }
   ];
 
   var activeGame = 'words';
@@ -954,7 +957,7 @@
     { k: 'wind', n: '💨 역풍', mod: 0.6, dur: 1.5, color: '#7fd8ff' }
   ];
   var RACE = {
-    map: 'neon', pick: read(K.racePick, {}) || {}, entries: [], running: false, raf: 0,
+    map: 'neon', pick: read(K.racePick, {}) || {}, entries: [], running: false, raf: 0, step: 1,
     last: 0, t0: 0, result: [], debuffAt: 0, done: 0
   };
 
@@ -988,7 +991,8 @@
       var b = document.createElement('button');
       b.className = 'slot'; b.type = 'button';
       b.style.setProperty('--c', e.horse.color);
-      b.innerHTML = '<span class="dot"></span><span class="sx"><b>' + esc(e.label) + '</b>' + esc(e.sub) +
+      b.innerHTML = '<span class="he">' + e.horse.emoji + '</span>' +
+        '<span class="sx"><b>' + esc(e.label) + '</b>' + esc(e.horse.name) +
         '<span class="sk">' + e.skill.icon + ' ' + esc(e.skill.n) + '</span></span>';
       b.onclick = function () { if (!RACE.running) openCharSheet(e.pid); };
       box.appendChild(b);
@@ -1095,17 +1099,37 @@
     setTimeout(function () { b.remove(); }, 1600);
   }
 
+  /* 3단계 화면 : 1 말 고르기 → 2 맵 고르기 → 3 경기 */
+  function raceStep(n) {
+    RACE.step = n;
+    [1, 2, 3].forEach(function (k) {
+      var el = $('#raceStep' + k);
+      if (el) { el.hidden = (k !== n); if (k === n) { el.classList.remove('anim'); void el.offsetWidth; el.classList.add('anim'); } }
+    });
+    if (n !== 3) { var ar = $('#raceAgainRow'); if (ar) ar.hidden = true; }
+    if (n === 2) applyMap();
+    if (n === 3) {
+      var m = MAPS[RACE.map] || MAPS.neon;
+      if ($('#raceMapName')) $('#raceMapName').textContent = m.emoji + ' ' + m.name;
+    }
+    try { window.scrollTo(0, 0); } catch (e) { }
+  }
+
   function raceStart() {
     if (RACE.running) return;
     if (RACE.entries.length < 2) { toast('참가자가 2명 이상 필요해요'); return; }
     raceSetup2Entries();
     raceBuildLanes();
     $('#raceResult').hidden = true;
+    var ar = $('#raceAgainRow'); if (ar) ar.hidden = true;
+    raceStep(3);
     $('#raceFeed').innerHTML = '';
+    var lv0 = $('#raceStep3 .live');
+    if (lv0) { lv0.classList.remove('done'); lv0.innerHTML = '<i></i>LIVE'; }
     RACE.running = true; RACE.done = 0; RACE.result = [];
     RACE.t0 = now(); RACE.last = now();
     RACE.debuffAt = now() + 1600;
-    $('#raceStart').textContent = '달리는 중…';
+    $('#raceStart').textContent = '출발! 🏁';
     $('#raceStart').disabled = true;
     sfx('go');
     raceFeedLine('🏁 ' + MAPS[RACE.map].emoji + ' ' + MAPS[RACE.map].name + ' — ' + RACE.entries.length + '명 출발!', 'buff');
@@ -1293,9 +1317,12 @@
   function raceFinish() {
     RACE.running = false;
     cancelAnimationFrame(RACE.raf);
-    $('#raceStart').textContent = '다시 출발!';
+    $('#raceStart').textContent = '출발! 🏁';
     $('#raceStart').disabled = false;
+    var ar = $('#raceAgainRow'); if (ar) ar.hidden = false;
     sfx('win');
+    var lv = $('#raceStep3 .live');
+    if (lv) { lv.classList.add('done'); lv.innerHTML = 'FINISH'; }
     var order = RACE.entries.slice().sort(function (a, b) { return a.finT - b.finT; });
     RACE.result = order;
     var html = '<h3 class="rankh">🏁 최종 순위 · ' + MAPS[RACE.map].emoji + ' ' + MAPS[RACE.map].name + '</h3><ol class="rlist">';
@@ -1310,7 +1337,7 @@
     html += '<div class="btnrow"><button class="btn fail" data-pay="last">😵 꼴찌 원샷 · 🍺+1</button>' +
       '<button class="btn" data-pay="bottom">하위 3명 · 🍺+1</button></div>';
     html += '<button class="btn plain wide" data-pay="all">1등 빼고 전원 · 🍺+1</button>';
-    html += '<a class="btn plain wide" href="#rate">⭐ 오늘 술게임 어땠나요?</a>';
+    html += '<button class="btn plain wide js-gorate" type="button">⭐ 오늘 술게임 어땠나요?</button>';
     var box = $('#raceResult');
     box.innerHTML = html;
     box.hidden = false;
@@ -1418,7 +1445,7 @@
     award(p.id, 1, '탑 붕괴');
     $('#jgMsg').innerHTML = '<div class="mission boom"><span class="mh">💥 탑 붕괴!</span>' +
       '<span class="mt">무너뜨린 사람은 <b style="color:#fff">' + esc(p.name) + '</b> — 🍺 +1잔!</span></div>' +
-      '<a class="btn plain wide" href="#rate">⭐ 오늘 술게임 어땠나요?</a>';
+      '<button class="btn plain wide js-gorate" type="button">⭐ 오늘 술게임 어땠나요?</button>';
     $('#jgReset').textContent = '새 탑 쌓기';
   }
 
@@ -1959,6 +1986,338 @@
     kgRender();
   }
 
+  /* ============================= 14. 뭉치마블 ============================= */
+  var MB_POS = (function () {
+    var a = [], x, y;
+    for (x = 6; x >= 1; x--) a.push([x, 6]);      /* 0~5  아래줄 (오른→왼) */
+    for (y = 5; y >= 1; y--) a.push([1, y]);      /* 6~10 왼쪽줄 (아래→위) */
+    for (x = 2; x <= 6; x++) a.push([x, 1]);      /* 11~15 윗줄 (왼→오) */
+    for (y = 2; y <= 5; y++) a.push([6, y]);      /* 16~19 오른쪽줄 (위→아래) */
+    return a;
+  })();
+
+  var MB_TILES = [
+    { k: 'start', e: '🏁', n: '출발', act: 'all' },
+    { k: 'key', e: '🔑', n: '열쇠', act: 'key' },
+    { k: 'side', e: '🍻', n: '양옆', act: 'sides' },
+    { k: 'all', e: '🍺', n: '다같이', act: 'all' },
+    { k: 'pick', e: '🎯', n: '지목', act: 'pick' },
+    { k: 'young', e: '🐣', n: '막내', act: 'youngest' },
+    { k: 'pass', e: '🎫', n: '면제권', act: 'pass' },
+    { k: 'rest', e: '🏝', n: '무인도', act: 'rest' },
+    { k: 'key', e: '🔑', n: '열쇠', act: 'key' },
+    { k: 'again', e: '🎲', n: '한번더', act: 'again' },
+    { k: 'all', e: '🍺', n: '다같이', act: 'all' },
+    { k: 'first', e: '👑', n: '첫째', act: 'first' },
+    { k: 'side', e: '🍻', n: '양옆', act: 'sides' },
+    { k: 'pick', e: '🎯', n: '지목', act: 'pick' },
+    { k: 'key', e: '🔑', n: '열쇠', act: 'key' },
+    { k: 'rest', e: '🏝', n: '무인도', act: 'rest' },
+    { k: 'rand', e: '🎰', n: '랜덤', act: 'random' },
+    { k: 'again', e: '🎲', n: '한번더', act: 'again' },
+    { k: 'pass', e: '🎫', n: '면제권', act: 'pass' },
+    { k: 'rand', e: '🎰', n: '랜덤', act: 'random' }
+  ];
+
+  var MB_KEYS = [
+    { e: '🍺', n: '원샷 카드', d: '바로 한 잔!', act: 'self' },
+    { e: '🎫', n: '면제권', d: '다음 벌칙 1회 면제', act: 'pass' },
+    { e: '🎉', n: '건배 카드', d: '다 같이 한 잔', act: 'all' },
+    { e: '😇', n: '통과 카드', d: '아무 일도 없어요', act: 'none' },
+    { e: '🎲', n: '한 번 더', d: '주사위 한 번 더!', act: 'again' },
+    { e: '🏝', n: '무인도 카드', d: '한 잔 마시고 1턴 쉼', act: 'rest' },
+    { e: '🎯', n: '지목 카드', d: '원하는 사람 한 잔', act: 'pick' },
+    { e: '💧', n: '물 타임', d: '물 한 잔 마시고 숨 고르기', act: 'none' },
+    { e: '🔄', n: '출발 카드', d: '출발 칸으로 이동!', act: 'goto0' },
+    { e: '🍀', n: '벌주 반납', d: '내 벌주 1잔 취소', act: 'refund' }
+  ];
+
+  var MB_RAND = [
+    { e: '🍺', n: '랜덤 벌칙', d: '원샷! 한 잔', act: 'self' },
+    { e: '🤝', n: '랜덤 벌칙', d: '옆 사람과 한 잔', act: 'sides' },
+    { e: '🎯', n: '랜덤 벌칙', d: '지목 원샷 — 원하는 사람', act: 'pick' },
+    { e: '🎉', n: '랜덤 벌칙', d: '다 같이 건배!', act: 'all' },
+    { e: '💧', n: '랜덤 벌칙', d: '물 한 잔 마시고 쉬기', act: 'none' }
+  ];
+
+  var MB_COLORS = ['#ff5c9e', '#26e6d8', '#ffd83d', '#9b6bff', '#5dffa8', '#ff9b4a', '#7fd8ff', '#ff6b6b'];
+  var MB = {
+    order: [], idx: 0, pos: {}, pass: {}, skip: {}, dice: [1, 1],
+    rolling: false, moving: false, again: 0, deck: null, gen: 0
+  };
+
+  var PIPS = {
+    1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]],
+    4: [[1, 1], [3, 1], [1, 3], [3, 3]], 5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]],
+    6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]]
+  };
+  function dieHTML(n) {
+    return (PIPS[n] || []).map(function (p) {
+      return '<i style="grid-area:' + p[1] + '/' + p[0] + '"></i>';
+    }).join('');
+  }
+
+  function mbCur() { return MB.order[MB.idx] || roster[0].id; }
+  function mbFeed(txt) { var f = $('#mFeed'); if (f) f.textContent = txt; }
+
+  function mbReset() {
+    MB.order = rosterFromTurn();
+    MB.idx = 0; MB.pos = {}; MB.pass = {}; MB.skip = {}; MB.again = 0;
+    MB.rolling = false; MB.moving = false; MB.dice = [1, 1];
+    MB.gen = (MB.gen || 0) + 1;
+    MB.deck = new Deck(MB_KEYS);
+    roster.forEach(function (p) { MB.pos[p.id] = 0; MB.pass[p.id] = 0; MB.skip[p.id] = 0; });
+    mbBuild(); mbPaint();
+    mbFeed('주사위를 굴려 20칸을 한 바퀴! 🍺');
+  }
+
+  function mbBuild() {
+    var b = $('#mBoard'); if (!b) return;
+    $$('.mtile', b).forEach(function (el) { el.parentNode.removeChild(el); });
+    MB_TILES.forEach(function (t, i) {
+      var p = MB_POS[i], d = document.createElement('div');
+      d.className = 'mtile t-' + t.k;
+      d.style.gridArea = p[1] + ' / ' + p[0];
+      d.setAttribute('data-i', i);
+      d.innerHTML = '<span class="ti">' + t.e + '</span><span class="tn">' + t.n + '</span>' +
+        '<span class="tks" data-tok="' + i + '"></span>';
+      b.appendChild(d);
+    });
+  }
+
+  function mbPaint() {
+    $$('#mBoard .tks').forEach(function (el) { el.innerHTML = ''; });
+    var by = {};
+    roster.forEach(function (p, i) {
+      var k = MB.pos[p.id] || 0;
+      (by[k] = by[k] || []).push({ p: p, i: i });
+    });
+    Object.keys(by).forEach(function (k) {
+      var slot = $('.tks[data-tok="' + k + '"]');
+      if (!slot) return;
+      var arr = by[k];
+      arr.slice(0, 3).forEach(function (o) {
+        var s = document.createElement('span');
+        s.className = 'tok' + (o.p.id === mbCur() ? ' now' : '');
+        s.style.setProperty('--c', MB_COLORS[o.i % MB_COLORS.length]);
+        s.title = o.p.name;
+        slot.appendChild(s);
+      });
+      if (arr.length > 3) {
+        var more = document.createElement('span');
+        more.className = 'tokmore';
+        more.textContent = '+' + (arr.length - 3);
+        slot.appendChild(more);
+      }
+    });
+    var c = byId(mbCur());
+    var extra = MB.pass[mbCur()] ? ' · 🎫' + MB.pass[mbCur()] : '';
+    $('#mTurn').textContent = '차례 ' + (c ? c.name : '') + extra;
+    $('#mDie1').innerHTML = dieHTML(MB.dice[0]);
+    $('#mDie2').innerHTML = dieHTML(MB.dice[1]);
+    var lg = $('#mLegend');
+    if (lg) {
+      lg.innerHTML = '';
+      roster.forEach(function (p, i) {
+        var s2 = document.createElement('span');
+        s2.className = 'mlg' + (p.id === mbCur() ? ' on' : '');
+        s2.style.setProperty('--c', MB_COLORS[i % MB_COLORS.length]);
+        s2.innerHTML = '<i></i>' + esc(p.name) + (MB.pass[p.id] ? ' 🎫' + MB.pass[p.id] : '') + (MB.skip[p.id] ? ' 🏝' : '');
+        lg.appendChild(s2);
+      });
+    }
+  }
+
+  function mbRoll() {
+    if (MB.rolling || MB.moving) return;
+    MB.rolling = true;
+    var gen = MB.gen;
+    var d1 = $('#mDie1'), d2 = $('#mDie2');
+    d1.classList.add('roll'); d2.classList.add('roll');
+    var t = 0;
+    var iv = setInterval(function () {
+      if (gen !== MB.gen) { clearInterval(iv); return; }
+      d1.innerHTML = dieHTML(1 + rnd(6));
+      d2.innerHTML = dieHTML(1 + rnd(6));
+      sfx('tick');
+      if (++t > 9) {
+        clearInterval(iv);
+        var a = 1 + rnd(6), b = 1 + rnd(6);
+        MB.dice = [a, b];
+        d1.classList.remove('roll'); d2.classList.remove('roll');
+        d1.classList.add('land'); d2.classList.add('land');
+        setTimeout(function () { d1.classList.remove('land'); d2.classList.remove('land'); }, 430);
+        d1.innerHTML = dieHTML(a); d2.innerHTML = dieHTML(b);
+        sfx('go'); buzz(20);
+        MB.rolling = false;
+        mbMove(a + b, a === b);
+      }
+    }, 70);
+  }
+
+  function mbMove(steps, isDouble) {
+    MB.moving = true;
+    var pid = mbCur(), left = steps, gen = MB.gen;
+    (function step() {
+      if (gen !== MB.gen) { MB.moving = false; return; }
+      if (left <= 0) { MB.moving = false; mbArrive(pid, isDouble); return; }
+      MB.pos[pid] = ((MB.pos[pid] || 0) + 1) % 20;
+      left--;
+      mbPaint(); sfx('click'); buzz(6);
+      setTimeout(step, 170);
+    })();
+  }
+
+  function mbPassUse(ids) {
+    var keep = [], used = [];
+    [].concat(ids).forEach(function (id) {
+      if (!id) return;
+      if (MB.pass[id] > 0) { MB.pass[id]--; used.push(pname(id)); }
+      else keep.push(id);
+    });
+    return { keep: keep, used: used };
+  }
+  function mbPay(ids, n, why) {
+    var r = mbPassUse(ids);
+    if (r.keep.length) award(r.keep, n, why);
+    return r.used.length ? ' 🎫 ' + r.used.join('·') + ' 면제!' : '';
+  }
+
+  function mbSides(pid) {
+    var n = MB.order.length, i = MB.order.indexOf(pid);
+    if (n < 2) return [pid];
+    var a = MB.order[(i - 1 + n) % n], b = MB.order[(i + 1) % n];
+    return a === b ? [a] : [a, b];
+  }
+
+  function mbShowMission(o) {
+    $('#mmIco').textContent = o.ico;
+    $('#mmName').textContent = o.title;
+    $('#mmDesc').innerHTML = o.desc;
+    var pick = $('#mmPick'); pick.innerHTML = '';
+    if (o.pick) {
+      roster.forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'mmChip';
+        b.textContent = p.name;
+        b.onclick = function () {
+          if (b.disabled) return;
+          b.disabled = true;
+          o.onPick(p.id);
+        };
+        pick.appendChild(b);
+      });
+    }
+    $('#mMission').hidden = false;
+    sfx('ok');
+  }
+  function mbCloseMission() {
+    $('#mMission').hidden = true;
+    mbNext();
+  }
+
+  function mbAct(act, pid, o) {
+    /* 공통 처리 — 결과 문구 반환 */
+    var note = '';
+    switch (act) {
+      case 'self': note = mbPay([pid], 1, '마블 벌칙'); o.desc = pname(pid) + ' 🍺 +1잔' + note; break;
+      case 'all': note = mbPay(roster.map(function (p) { return p.id; }), 1, '다 같이 한 잔'); o.desc = '전원 🍺 +1잔' + note; break;
+      case 'sides':
+        var sd = mbSides(pid);
+        note = mbPay(sd, 1, '양옆 한 잔');
+        o.desc = sd.map(pname).join(' · ') + ' 🍺 +1잔' + note; break;
+      case 'youngest':
+        var yg = roster[roster.length - 1];
+        note = mbPay([yg.id], 1, '막내 한 잔');
+        o.desc = pname(yg.id) + ' 🍺 +1잔' + note; break;
+      case 'first':
+        var ft = roster[0];
+        note = mbPay([ft.id], 1, '첫째 한 잔');
+        o.desc = pname(ft.id) + ' 🍺 +1잔' + note; break;
+      case 'pass':
+        MB.pass[pid] = (MB.pass[pid] || 0) + 1;
+        o.desc = pname(pid) + ' 면제권 🎫 획득 — 다음 벌칙 1회 패스!'; break;
+      case 'rest':
+        MB.skip[pid] = 1;
+        note = mbPay([pid], 1, '무인도');
+        o.desc = '한 잔 마시고 🏝 다음 턴은 쉽니다' + note; break;
+      case 'again':
+        MB.again = 1;
+        o.desc = '🎲 한 번 더 굴려요!'; break;
+      case 'pick':
+        o.pick = true;
+        o.desc = '원하는 사람을 눌러 한 잔!';
+        o.onPick = function (id) {
+          var nn = mbPay([id], 1, '지목 원샷');
+          $('#mmDesc').innerHTML = pname(id) + ' 🍺 +1잔' + nn;
+        };
+        break;
+      case 'refund':
+        cups[pid] = Math.max(0, (cups[pid] || 0) - 1);
+        write(K.cup(pid), cups[pid]);
+        renderTotals(); renderRank();
+        o.desc = pname(pid) + ' 벌주 1잔 반납 🍀'; break;
+      case 'goto0':
+        MB.pos[pid] = 0; mbPaint();
+        o.desc = '출발 칸으로 이동! 🏁'; break;
+      default:
+        o.desc = '아무 일도 없어요 — 통과! 😇'; break;
+    }
+    mbPaint();
+    return note;
+  }
+
+  function mbArrive(pid, isDouble) {
+    MB.again = isDouble ? 1 : 0;
+    var i = MB.pos[pid] || 0, t = MB_TILES[i];
+    var o = { ico: t.e, title: t.n, desc: '', pick: false };
+    var act = t.act;
+
+    if (act === 'key') {
+      var card = MB.deck.next();
+      o.ico = card.e; o.title = '황금열쇠 · ' + card.n;
+      act = card.act;
+    } else if (act === 'random') {
+      var r = pick(MB_RAND);
+      o.ico = r.e; o.title = r.n;
+      act = r.act;
+    }
+
+    if (act === 'key') act = 'none';
+    o.title = o.title;   /* 칸 이름 그대로 */
+    if (t.act !== 'key' && t.act !== 'random') o.title = pname(pid) + ' · ' + t.n;
+    else o.title = pname(pid) + ' · ' + o.title;
+
+    if (isDouble) o.desc = '더블! 이번 턴 끝나고 한 번 더 🎲';
+    mbAct(act, pid, o);
+    if (isDouble) o.desc += ' <span class="mmSub">+ 더블 한 번 더 🎲</span>';
+    mbFeed(o.ico + ' ' + o.title);
+    mbShowMission(o);
+  }
+
+  function mbNext() {
+    if (MB.again) {
+      MB.again = 0;
+      mbPaint();
+      mbFeed('🎲 더블! ' + pname(mbCur()) + ' 한 번 더');
+      return;
+    }
+    var guard = 0;
+    do {
+      MB.idx = (MB.idx + 1) % MB.order.length;
+      var pid = mbCur();
+      if (MB.skip[pid] > 0) {
+        MB.skip[pid]--;
+        mbFeed('🏝 ' + pname(pid) + ' 무인도 — 이번 턴은 쉽니다');
+        guard++;
+        continue;
+      }
+      break;
+    } while (guard < 12);
+    mbPaint();
+    mbFeed('▶ ' + pname(mbCur()) + ' 차례 — 주사위를 굴리세요');
+  }
+
   /* ============================= games registry ============================= */
   var GAMES = {
     words: { show: function () { if (!W.cur) wNext(); } },
@@ -1970,10 +2329,11 @@
     lyr: { show: function () { if (!QUIZGAMES.lyr.cur) QUIZGAMES.lyr.el('Q').innerHTML = '문제 내기를 눌러요 — 가사 보고 노래 맞히기'; } },
     bomb: { show: function () { if (!ROU.cells.length) rouBuild(); } },
     rule: { show: function () { rUpdate(); } },
-    race: { show: function () { if (!RACE.entries.length) raceSetup(); } },
+    race: { show: function () { if (!RACE.entries.length) raceSetup(); if (!RACE.running) raceStep(1); } },
     jenga: { show: function () { if (!JG.total) jgBuild(); } },
     joker: { show: function () { if (JK.order.length !== roster.length) JK.phase = 'idle'; jkRender(); } },
-    king: { show: function () { if (KG.order.length !== roster.length) KG.phase = 'idle'; kgRender(); } }
+    king: { show: function () { if (KG.order.length !== roster.length) KG.phase = 'idle'; kgRender(); } },
+    marble: { show: function () { if (!MB.order.length || MB.order.length !== roster.length) mbReset(); else mbPaint(); } }
   };
 
   /* ============================= wiring ============================= */
@@ -1986,6 +2346,10 @@
     window.addEventListener('popstate', onPop);
     nav('home', 'all', null, true);
     if ($('#backHome')) $('#backHome').addEventListener('click', goHome);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('.js-gorate') : null;
+      if (t) { e.preventDefault(); goHome(); }
+    });
     if ($('#backCat')) $('#backCat').addEventListener('click', goBackToList);
 
     // header
@@ -2079,11 +2443,17 @@
         if (RACE.running) return;
         RACE.map = b.getAttribute('data-map');
         applyMap(); sfx('click');
-        toast(MAPS[RACE.map].emoji + ' ' + MAPS[RACE.map].name + '로 변경!');
+        if ($('#raceMapName')) $('#raceMapName').textContent = MAPS[RACE.map].emoji + ' ' + MAPS[RACE.map].name;
       });
     });
     $('#raceRandom').addEventListener('click', raceRandom);
     $('#raceStart').addEventListener('click', raceStart);
+    if ($('#raceNext')) $('#raceNext').addEventListener('click', function () { if (RACE.running) return; raceStep(2); sfx('click'); });
+    if ($('#raceBack1')) $('#raceBack1').addEventListener('click', function () { if (RACE.running) return; raceStep(1); sfx('click'); });
+    if ($('#raceAgain')) $('#raceAgain').addEventListener('click', function () { $('#raceAgainRow').hidden = true; raceStart(); });
+    if ($('#mRoll')) $('#mRoll').addEventListener('click', mbRoll);
+    if ($('#mmOk')) $('#mmOk').addEventListener('click', mbCloseMission);
+    if ($('#raceReset')) $('#raceReset').addEventListener('click', function () { if (RACE.running) return; raceSetup(); raceStep(1); sfx('click'); });
     $$('[data-close2]').forEach(function (el) { el.addEventListener('click', closeCharSheet); });
 
     // jenga
